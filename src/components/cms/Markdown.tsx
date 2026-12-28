@@ -22,7 +22,7 @@ function inline(text: string, key: string): React.ReactNode[] {
     if (link) {
       const [, label, href] = link;
       if (!isSafeUrl(href)) return label;
-      const cls = "font-medium text-[#C2410C] underline underline-offset-4 hover:text-[#FA5B0F]";
+      const cls = "font-medium text-[#FA5B0F] underline underline-offset-4 hover:text-[#E04E08]";
       return href.startsWith("/") ? (
         <Link key={k} href={href} className={cls}>{label}</Link>
       ) : (

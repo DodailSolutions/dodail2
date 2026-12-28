@@ -1,15 +1,45 @@
 import { NextResponse } from "next/server";
 import { createLeadFromSubmission } from "@/lib/crm/api";
 
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX = 10;
+const hits = new Map<string, { count: number; since: number }>();
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = hits.get(ip);
+  if (!entry || now - entry.since > RATE_WINDOW_MS) {
+    hits.set(ip, { count: 1, since: now });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_MAX;
+}
+
+const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    if (rateLimited(ip)) {
+      return NextResponse.json({ error: "Too many submissions. Please wait a minute." }, { status: 429 });
+    }
+
     const body = await req.json();
 
+    // Honeypot check: bots fill hidden fields; silently accept without storing.
+    if (typeof body.website === "string" && body.website.trim().length > 0) {
+      return NextResponse.json({ success: true, message: "Thank you." }, { status: 201 });
+    }
+
+    const name = clip(body.name, 120);
+    const email = clip(body.email, 180);
+
     // Strict validation
-    if (!body.name || typeof body.name !== "string" || body.name.trim().length === 0) {
+    if (!name) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
-    if (!body.email || !body.email.includes("@") || !body.email.includes(".")) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "A valid business email address is required" }, { status: 400 });
     }
 

@@ -43,9 +43,9 @@ export type ContactContent = typeof contactDefaults;
 
 export const consultationDefaults = {
   seo: {
-    title: "Book a Free AI & Architecture Consultation | Dodail Solutions",
+    title: "Book a Free AI & Architecture Call | Dodail",
     description:
-      "Schedule a confidential call with a senior Dodail solutions architect. Get a clear technical blueprint for AI automation, lead management or custom software.",
+      "Schedule a confidential call with a Dodail solutions architect for a clear technical blueprint covering AI automation, websites, SEO or custom software.",
   },
   hero: {
     badge: "Confidential Technical Consultation",

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Sparkles, CheckCircle2, Clock, Layers, Rocket } from "lucide-react";
+import { ArrowRight, ExternalLink, CheckCircle2 } from "lucide-react";
+import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
+import { getPayloadProducts, type PayloadProduct } from "@/lib/cms/payload";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Products & Platforms | Dodail Solutions",
@@ -95,9 +99,32 @@ const PRODUCTS: ProductItem[] = [
   },
 ];
 
-export default function ProductsPage() {
+function mapPayloadProduct(p: PayloadProduct): ProductItem {
+  const isLive = p.lifecycle === "live" || p.lifecycle === "approved";
+  return {
+    name: p.name,
+    category: p.category || "Dodail Platform",
+    status: p.lifecycle === "live" ? "Available" : p.lifecycle === "approved" ? "Private Beta" : "In Development",
+    statusColor: isLive
+      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 light:bg-emerald-50 light:text-emerald-800 light:border-emerald-300"
+      : "bg-amber-500/10 text-amber-400 border-amber-500/20 light:bg-amber-50 light:text-amber-800 light:border-amber-300",
+    description: p.shortDescription || "",
+    features: p.features.map((f) => f.title),
+    url: p.demoUrl,
+    ctaLabel: p.demoLabel || (p.demoUrl ? `Explore ${p.name}` : "Request Demo"),
+    ctaHref: p.demoUrl || `/contact?subject=${encodeURIComponent(p.name)}`,
+    isExternal: Boolean(p.demoUrl && /^https?:\/\//i.test(p.demoUrl)),
+  };
+}
+
+export default async function ProductsPage() {
+  const cmsProducts = await getPayloadProducts();
+  const mappedCms = cmsProducts.map(mapPayloadProduct);
+  const seen = new Set(mappedCms.map((p) => p.name.toLowerCase()));
+  const items = [...mappedCms, ...PRODUCTS.filter((p) => !seen.has(p.name.toLowerCase()))];
+
   return (
-    <main className="min-h-screen bg-bg text-fg pt-24 pb-20 px-5 sm:px-8 lg:px-12">
+    <div className="min-h-screen bg-bg text-fg pt-24 pb-20 px-5 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl space-y-12">
         {/* Header */}
         <div className="space-y-4 max-w-3xl">
@@ -114,15 +141,15 @@ export default function ProductsPage() {
 
         {/* Product Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
-          {PRODUCTS.map((prod, idx) => (
-            <div
-              key={idx}
-              className="p-7 rounded-2xl bg-[var(--surface-translucent)] border border-border-token hover:border-[#FA5B0F]/30 flex flex-col justify-between transition duration-200 group"
-            >
+          {items.map((prod, idx) => (
+            <RevealOnScroll key={idx} delayMs={Math.min(idx * 60, 240)} className="h-full">
+              <div
+                className="h-full p-7 rounded-2xl bg-[var(--surface-translucent)] border border-border-token hover:border-[#FA5B0F]/40 flex flex-col justify-between transition duration-200 group hover:-translate-y-0.5 hover:shadow-lg"
+              >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-mono text-fg-muted">{prod.category}</span>
-                  <span className={`text-[11px] font-mono font-semibold uppercase px-2 py-0.5 rounded-full border ${prod.statusColor}`}>
+                  <span className={`text-[11px] font-mono font-semibold uppercase px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${prod.statusColor}`}>
                     {prod.status}
                   </span>
                 </div>
@@ -171,6 +198,7 @@ export default function ProductsPage() {
                 )}
               </div>
             </div>
+            </RevealOnScroll>
           ))}
         </div>
 
@@ -192,6 +220,6 @@ export default function ProductsPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

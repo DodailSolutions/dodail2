@@ -56,22 +56,21 @@ console.log("TEST AREA 1: Build & Route Inventory");
 const publicPages = [
   "src/app/page.tsx",
   "src/app/about/page.tsx",
-  "src/app/solutions/ai-automation/page.tsx",
-  "src/app/solutions/ai-lead-management/page.tsx",
-  "src/app/solutions/ai-customer-support/page.tsx",
-  "src/app/solutions/workflow-automation/page.tsx",
-  "src/app/services/web-development/page.tsx",
-  "src/app/services/digital-growth-seo/page.tsx",
+  "src/app/services/ai-automation/page.tsx",
+  "src/app/services/website-development/page.tsx",
+  "src/app/services/seo/page.tsx",
   "src/app/industries/page.tsx",
-  "src/app/industries/dental/page.tsx",
+  "src/app/industries/dental-clinics/page.tsx",
   "src/app/industries/real-estate/page.tsx",
-  "src/app/industries/ecommerce/page.tsx",
+  "src/app/industries/ecommerce-brands/page.tsx",
+  "src/app/industries/manufacturing/page.tsx",
+  "src/app/products/page.tsx",
   "src/app/work/page.tsx",
   "src/app/blog/page.tsx",
   "src/app/consultation/page.tsx",
   "src/app/contact/page.tsx",
-  "src/app/privacy/page.tsx",
-  "src/app/terms/page.tsx",
+  "src/app/privacy-policy/page.tsx",
+  "src/app/terms-of-use/page.tsx",
 ];
 
 const adminPortals = [
@@ -222,24 +221,26 @@ assertTest(
 // -----------------------------------------------------------------------------
 console.log("\nTEST AREA 9: Technical SEO, Canonicals, Sitemap & 301 Migration");
 const nextConfig = fs.readFileSync("next.config.ts", "utf-8");
+const redirectsCode = fs.readFileSync("src/content/legacy/redirects.ts", "utf-8");
 assertTest(
-  "Permanent 301 Redirect Table Configured (16 Rules)",
-  nextConfig.includes("/about-dodail-leading-digital-agency-in-india") && nextConfig.includes("permanent: true"),
-  "Legacy WordPress URL equity preserved via next.config.ts 301 redirect map."
+  "Permanent 301 Redirect Table Configured",
+  nextConfig.includes("LEGACY_REDIRECTS") && nextConfig.includes("statusCode: 301") && redirectsCode.includes("LEGACY_REDIRECTS"),
+  "Legacy WordPress URL equity preserved via src/content/legacy/redirects.ts + next.config.ts (HTTP 301)."
 );
 
 const robotsCode = fs.readFileSync("src/app/robots.ts", "utf-8");
 assertTest(
   "Robots.txt Disallows Admin & Private Routes",
-  robotsCode.includes('disallow: ["/admin", "/admin/", "/api/"]') || robotsCode.includes('"/admin"'),
-  "Robots.txt allows public search engines while blocking staging, backoffice and API paths."
+  robotsCode.includes('"/admin/"') && robotsCode.includes('"/api/"'),
+  "Robots.txt allows public search engines while blocking admin, preview and API paths."
 );
 
-const sitemapCode = fs.readFileSync("src/app/sitemap.ts", "utf-8");
+const sitemapIndexCode = fs.readFileSync("src/app/sitemap.xml/route.ts", "utf-8");
+const sitemapsLibCode = fs.readFileSync("src/lib/seo/sitemaps.ts", "utf-8");
 assertTest(
   "Dynamic XML Sitemap Generator Active",
-  sitemapCode.includes("lastModified") && sitemapCode.includes("changeFrequency"),
-  "Sitemap generator serves valid Schema.org priority metadata."
+  sitemapIndexCode.includes("indexXml") && sitemapsLibCode.includes("lastmod"),
+  "Split XML sitemap index and child sitemaps serve valid lastmod metadata."
 );
 
 // -----------------------------------------------------------------------------

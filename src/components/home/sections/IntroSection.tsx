@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { RichText } from "@/components/cms/RichText";
 import { AboutParticleArt } from "@/components/3d/AboutParticleArt";
+import { ScrollTextReveal } from "@/components/motion/ScrollTextReveal";
 import { sectionPad } from "../homeUi";
 import { useHomeContent } from "../HomeContentContext";
 import { SpotlightCard } from "../SpotlightCard";
@@ -46,18 +47,18 @@ export function IntroSection(_props: { webgl: boolean }) {
   return (
     <section aria-labelledby="about-dodail" className={`relative ${sectionPad} border-t border-border-token bg-bg`}>
       <div className="mx-auto max-w-7xl">
-        {/* Eyebrow badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border-token bg-[var(--surface-translucent)] backdrop-blur-md mb-4 shadow-xs">
-          <span className="h-2 w-2 rounded-full bg-[#FA5B0F] animate-pulse" />
-          <span className="text-xs font-mono font-medium uppercase tracking-[0.16em] text-[#FA5B0F]">
+        {/* Editorial kicker */}
+        <div className="inline-flex items-center gap-3 mb-4">
+          <span className="h-px w-7 bg-[#FA5B0F]" aria-hidden="true" />
+          <span className="text-xs font-medium uppercase tracking-[0.16em] text-[#FA5B0F]">
             {intro.badge}
           </span>
         </div>
 
-        <h2 id="about-dodail" className="section-title-clamp max-w-4xl font-extrabold text-fg tracking-tight leading-[1.04]">
+        <h2 id="about-dodail" className="section-title-clamp max-w-4xl font-extrabold text-fg tracking-tight">
           {intro.title}{" "}
           {intro.highlight && (
-            <span className="bg-gradient-to-r from-[#FA5B0F] via-[#FFB547] to-[#FA5B0F] light:from-[#FA5B0F] light:via-[#F97316] light:to-[#FA5B0F] bg-clip-text text-transparent">
+            <span className="inline-block bg-gradient-to-r from-[#FA5B0F] via-[#FFB547] to-[#FA5B0F] light:from-[#FA5B0F] light:via-[#F97316] light:to-[#FA5B0F] bg-clip-text text-transparent">
               {intro.highlight}
             </span>
           )}
@@ -66,7 +67,7 @@ export function IntroSection(_props: { webgl: boolean }) {
         <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 items-start">
           {/* Left Column: Story + 3 Pillars */}
           <div className="lg:col-span-7">
-            <p className="text-xl sm:text-2xl font-light leading-relaxed text-fg">{intro.lead}</p>
+            <ScrollTextReveal text={intro.lead} className="text-xl sm:text-2xl font-light leading-relaxed text-fg" />
             <div className="mt-6 space-y-4 text-base sm:text-lg leading-relaxed text-fg-muted">
               {intro.paragraphs.map((p, i) => (
                 <p key={i}>
@@ -122,7 +123,7 @@ export function IntroSection(_props: { webgl: boolean }) {
                   <AboutParticleArt />
                   {image.badge && (
                     <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-border-token bg-surface/90 px-3.5 py-1.5 backdrop-blur-md shadow-sm">
-                      <span className="h-2 w-2 rounded-full bg-[#FA5B0F] animate-pulse" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#FA5B0F]" />
                       <span className="font-mono text-[11px] font-semibold tracking-wider text-fg">{image.badge}</span>
                     </div>
                   )}

@@ -228,6 +228,32 @@ export function articleSchema(
   };
 }
 
+/** Product structured data without fabricated ratings or review snippets (brief §13). */
+export function productSchema(
+  seo: SeoContent,
+  product: { slug: string; name: string; description: string; category?: string }
+): Json {
+  const SITE = siteUrl(seo);
+  return {
+    "@type": "Product",
+    "@id": `${SITE}/products/${product.slug}#product`,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    brand: { "@id": orgId(seo) },
+  };
+}
+
+/** Author/team Person schema using verified sameAs profiles only. */
+export function personSchema(person: { name: string; role?: string; sameAs?: string[] }): Json {
+  return {
+    "@type": "Person",
+    name: person.name,
+    jobTitle: person.role,
+    sameAs: person.sameAs?.length ? person.sameAs : undefined,
+  };
+}
+
 /** Wraps nodes in a single @graph document. */
 export function graph(...nodes: Array<Json | null | undefined>): Json {
   return { "@context": "https://schema.org", "@graph": nodes.filter(Boolean) };

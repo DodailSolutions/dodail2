@@ -1,5 +1,6 @@
 import { supabase, supabaseAdmin } from "@/lib/supabase";
 import { CMSPage, CMSBlock, PageRevision, GlobalNavigation, GlobalFooter, GlobalTheme, BlogPost, MediaAsset, PageStatus } from "./types";
+import { getPayloadPageBySlug, getPayloadPublishedPages } from "./payload";
 import { validateSlug } from "./sanitize";
 import fs from "fs";
 import path from "path";
@@ -236,6 +237,8 @@ export async function getPageById(id: string): Promise<CMSPage | null> {
 
 export async function getPageBySlug(slug: string, previewToken?: string): Promise<CMSPage | null> {
   const norm = slug.replace(/^\/+|\/+$/g, "");
+  const payloadPage = await getPayloadPageBySlug(norm, Boolean(previewToken));
+  if (payloadPage) return payloadPage;
   try {
     let query = supabaseAdmin.from("pages").select("*").eq("slug", norm);
     if (!previewToken) {
@@ -508,7 +511,9 @@ function isLive(item: { status: string; publish_date?: string | null }) {
 
 /** Published custom pages (public site and sitemap). */
 export async function getPublishedPages(): Promise<CMSPage[]> {
-  return (await getAllPages()).filter(isLive);
+  const [payloadPages, localPages] = await Promise.all([getPayloadPublishedPages(), getAllPages()]);
+  const seen = new Set(payloadPages.map((p) => p.slug));
+  return [...payloadPages, ...localPages.filter((p) => isLive(p) && !seen.has(p.slug))];
 }
 
 // ================= MEDIA ASSETS =================

@@ -7,6 +7,7 @@
  */
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase";
 import { readLocalStore, writeLocalStore } from "./api";
+import { getPayloadPublishedPosts } from "./payload";
 import { normalizeSlug } from "./publish";
 import type { BlogPost, PageStatus, SEOMetadata } from "./types";
 
@@ -107,7 +108,10 @@ export function isPostLive(p: Pick<BlogPost, "status" | "publish_date">, now = D
 export async function listLivePosts(): Promise<BlogPost[]> {
   const now = Date.now();
   const time = (p: BlogPost) => Date.parse(p.publish_date || p.created_at) || 0;
-  return (await listPosts())
+  const [payloadPosts, localPosts] = await Promise.all([getPayloadPublishedPosts(), listPosts()]);
+  const seen = new Set(payloadPosts.map((p) => p.slug));
+  const merged = [...payloadPosts, ...localPosts.filter((p) => !seen.has(p.slug))];
+  return merged
     .filter((p) => isPostLive(p, now))
     .sort((a, b) => Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured)) || time(b) - time(a));
 }

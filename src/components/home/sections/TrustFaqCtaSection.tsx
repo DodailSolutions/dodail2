@@ -1,10 +1,15 @@
-import React from "react";
+"use client";
+
+import React, { useRef, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
   Calendar,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Cpu,
   Database,
   KeyRound,
@@ -81,6 +86,428 @@ const trustMeta: Record<
 export function TrustSection() {
   const { trust: section, services } = useHomeContent().content;
   const trust = section.items;
+  const featuredItems = trust.filter((t) => t.featured);
+  const regularItems = trust.filter((t) => !t.featured);
+
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [activePod, setActivePod] = useState(0);
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+
+  const podTelemetry = [
+    { latency: "14ms", flow: "WhatsApp → CRM → Auto-Follow-Up" },
+    { latency: "22ms", flow: "Next.js App → Postgres → Audit Log" },
+    { latency: "18ms", flow: "Storefront → Checkout → ERP Sync" },
+    { latency: "11ms", flow: "SEO & Ads → Attribution → Pipeline" },
+  ];
+
+  const renderCardMicroVisual = (icon: string, color: string, isActive: boolean) => {
+    switch (icon) {
+      case "ownership":
+        return (
+          <div className="mt-5 rounded-xl border border-border-token bg-bg/60 p-3 space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-mono">
+              <span className="text-fg-muted">IP &amp; Code Ownership</span>
+              <span style={{ color }} className="font-semibold">100% Client</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-border-token/60">
+              <div
+                className="h-full rounded-full transition-all duration-700 ease-out group-hover:w-full"
+                style={{
+                  width: isActive ? "100%" : "78%",
+                  background: `linear-gradient(90deg, ${color}, #FA5B0F)`,
+                }}
+              />
+            </div>
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {["Git Repo", "Cloud Keys", "DB Schema"].map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-md border border-border-token bg-surface px-2 py-0.5 font-mono text-[10px] text-fg-muted transition-colors group-hover:border-[#27D3C2]/40 group-hover:text-fg"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      case "tools":
+        return (
+          <div className="mt-5 rounded-xl border border-border-token bg-bg/60 p-3">
+            <div className="flex items-center justify-between gap-1.5 text-[10px] font-mono">
+              {["WhatsApp", "CRM", "Stripe"].map((node, i) => (
+                <React.Fragment key={node}>
+                  <span className="rounded-lg border border-border-token bg-surface px-2 py-1 text-fg transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-[#FA5B0F]/45">
+                    {node}
+                  </span>
+                  {i < 2 && (
+                    <span className="flex flex-1 items-center justify-center gap-1">
+                      <span className="h-px flex-1 bg-border-strong" />
+                      <span
+                        className="h-1.5 w-1.5 rounded-full animate-pulse"
+                        style={{ background: color, animationDelay: `${i * 250}ms` }}
+                      />
+                      <span className="h-px flex-1 bg-border-strong" />
+                    </span>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        );
+      case "data":
+        return (
+          <div className="mt-5 rounded-xl border border-border-token bg-bg/60 p-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ background: color }} />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+              </span>
+              <span className="font-mono text-[11px] text-fg">Zero-Trust Guard</span>
+            </div>
+            <div className="flex items-center gap-1 font-mono text-[10px]">
+              {["TLS 1.3", "AES-256", "RLS"].map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-md border border-border-token bg-surface px-1.5 py-0.5 text-fg-muted transition-colors group-hover:text-fg"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      case "process":
+        return (
+          <div className="mt-5 rounded-xl border border-border-token bg-bg/60 p-3 space-y-2">
+            <div className="flex items-center justify-between text-[10px] font-mono text-fg-muted">
+              <span>Delivery Gates</span>
+              <span style={{ color }}>5 Verified Stages</span>
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {["01", "02", "03", "04", "05"].map((step, i) => (
+                <div
+                  key={step}
+                  className="flex flex-col items-center gap-1 rounded-lg border border-border-token bg-surface py-1.5 font-mono text-[10px] text-fg-muted transition-all duration-300 group-hover:border-[#8B7CFF]/50 group-hover:text-fg"
+                  style={{ transitionDelay: `${i * 55}ms` }}
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover:scale-125"
+                    style={{ background: color, opacity: 0.45 + i * 0.13 }}
+                  />
+                  <span>{step}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      case "people":
+        return (
+          <div className="mt-5 rounded-xl border border-border-token bg-bg/60 p-3">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border-token bg-surface px-2 py-1 text-fg">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Auto-Run
+              </span>
+              <span className="text-fg-muted">→</span>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border-token bg-surface px-2 py-1 text-fg transition-colors group-hover:border-[#FFB547]/60">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
+                Human Escalation
+              </span>
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const getMeta = (icon: string) =>
+    trustMeta[icon] || {
+      Icon: Layers,
+      color: "#FA5B0F",
+      badge: "Core Commitment",
+      tagline: "Engineering Principle",
+      highlights: [],
+    };
+
+  const scrollToSlide = (index: number) => {
+    const el = carouselRef.current;
+    if (!el || regularItems.length === 0) return;
+    const wrapped = (index + regularItems.length) % regularItems.length;
+    const child = el.children[wrapped] as HTMLElement | undefined;
+    if (child) {
+      el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
+      setActiveSlide(wrapped);
+    }
+  };
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el || regularItems.length === 0) return;
+    let closest = 0;
+    let minDist = Infinity;
+    for (let i = 0; i < el.children.length; i++) {
+      const child = el.children[i] as HTMLElement;
+      const dist = Math.abs(child.offsetLeft - el.scrollLeft);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = i;
+      }
+    }
+    if (closest !== activeSlide) setActiveSlide(closest);
+  };
+
+  const renderFeaturedCard = (t: (typeof trust)[number], extraClass = "") => {
+    const meta = getMeta(t.icon);
+    const { Icon, color } = meta;
+    return (
+      <SpotlightCard
+        key={t.title}
+        spotlightColor="rgba(250, 91, 15, 0.12)"
+        className={`group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border-token bg-gradient-to-b from-[var(--surface)] via-[var(--surface)] to-[var(--surface)] p-7 sm:p-9 backdrop-blur-xl transition-all duration-300 hover:border-border-token hover:shadow-[0_20px_50px_-15px_rgba(250,91,15,0.15)] ${extraClass}`}
+      >
+        {/* Subtle top accent gradient */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }}
+        />
+
+        <div>
+          {/* Top Header Row */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3">
+              <span
+                className="grid h-12 w-12 place-items-center rounded-xl transition-transform duration-300 group-hover:scale-105"
+                style={{
+                  background: `${color}1A`,
+                  color,
+                  boxShadow: `inset 0 0 0 1px ${color}33`,
+                }}
+                aria-hidden="true"
+              >
+                <Icon className="h-6 w-6" />
+              </span>
+              <span className="text-xs font-mono uppercase tracking-wider text-[#FA5B0F]">
+                {meta.tagline}
+              </span>
+            </div>
+
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono tracking-wide text-[var(--pc)] light:text-[color-mix(in_srgb,var(--pc)_80%,#0F172A)]"
+              style={{
+                "--pc": color,
+                background: `${color}14`,
+                border: `1px solid ${color}33`,
+              } as React.CSSProperties}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FA5B0F] animate-pulse" />
+              {meta.badge}
+            </span>
+          </div>
+
+          <h3 className="mt-6 text-2xl sm:text-3xl font-normal tracking-tight text-fg">
+            {t.title}
+          </h3>
+          <p className="mt-3 text-base sm:text-lg leading-relaxed text-fg-muted max-w-2xl">
+            {t.desc}
+          </p>
+
+          {/* Unified Architecture Visual Showcase */}
+          <div className="my-7 rounded-2xl border border-border-token bg-surface p-5 sm:p-6 backdrop-blur-md relative overflow-hidden group/arch">
+            <div
+              className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full opacity-20 blur-3xl transition-opacity group-hover/arch:opacity-35"
+              style={{ background: "#FA5B0F" }}
+            />
+            <div
+              className="pointer-events-none absolute -left-10 -bottom-10 h-44 w-44 rounded-full opacity-15 blur-3xl"
+              style={{ background: "#27D3C2" }}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-token pb-3 text-xs">
+              <div className="flex items-center gap-2 font-mono text-[#FA5B0F]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FA5B0F] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FA5B0F]" />
+                </span>
+                <span>DODAIL UNIFIED ARCHITECTURE</span>
+              </div>
+              <span className="text-[11px] font-mono text-fg-muted">
+                Shared Data Core · Zero Silos
+              </span>
+            </div>
+
+            {/* 4 Connected Pods (Interactive) */}
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {services.items.slice(0, 4).map((s, i) => {
+                const isPodActive = activePod === i;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setActivePod(i)}
+                    onMouseEnter={() => setActivePod(i)}
+                    className={`flex items-center justify-between rounded-xl border p-3 text-left text-xs transition-all duration-300 ${
+                      isPodActive
+                        ? "border-[#FA5B0F]/60 bg-[#FA5B0F]/[0.08] shadow-[0_0_24px_-8px_rgba(250,91,15,0.45)] -translate-y-0.5"
+                        : "border-border-token bg-[var(--surface-translucent)] hover:border-border-strong"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 font-medium text-fg">
+                      <span
+                        className={`h-2 w-2 rounded-full transition-transform ${
+                          isPodActive ? "bg-[#FA5B0F] scale-110" : "bg-fg-muted/40"
+                        }`}
+                      />
+                      {s.title}
+                    </span>
+                    <span className={`font-mono text-[11px] ${isPodActive ? "text-[#FA5B0F]" : "text-fg-muted"}`}>
+                      Pod 0{i + 1}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Live Selected Pod Telemetry Strip */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-token bg-bg/60 px-3 py-2 font-mono text-[11px]">
+              <span className="text-fg-muted">
+                Route: <span className="text-fg">{podTelemetry[activePod]?.flow}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-emerald-400 light:text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Synced · {podTelemetry[activePod]?.latency}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Highlights Grid */}
+        <div className="mt-4 border-t border-border-token pt-6">
+          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-fg-muted">
+            {meta.highlights.map((h, i) => (
+              <li key={i} className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#FA5B0F] shrink-0" />
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </SpotlightCard>
+    );
+  };
+
+  const renderStandardCard = (t: (typeof trust)[number], index: number, extraClass = "") => {
+    const meta = getMeta(t.icon);
+    const { Icon, color } = meta;
+    const isActive = selectedCard === t.title;
+    return (
+      <motion.div
+        key={t.title}
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.24), ease: "easeOut" }}
+        className={`flex ${extraClass}`}
+      >
+        <SpotlightCard
+          spotlightColor={`${color}24`}
+          className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border bg-surface p-6 sm:p-7 backdrop-blur-md transition-all duration-300 cursor-pointer hover:-translate-y-1.5 hover:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.45)] light:hover:shadow-[0_18px_40px_-14px_rgba(15,23,42,0.14)] ${
+            isActive ? "border-[#FA5B0F]/50 ring-1 ring-[#FA5B0F]/25" : "border-border-token hover:border-border-strong"
+          }`}
+        >
+          {/* Animated top accent beam */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-6 top-0 h-[2px] origin-center transition-transform duration-500 ${
+              isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+            }`}
+            style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }}
+          />
+          {/* Subtle ambient corner glow */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-25"
+            style={{ background: color }}
+          />
+
+          <div
+            onClick={() => setSelectedCard((prev) => (prev === t.title ? null : t.title))}
+            role="button"
+            tabIndex={0}
+            aria-expanded={isActive}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setSelectedCard((prev) => (prev === t.title ? null : t.title));
+              }
+            }}
+            className="flex h-full flex-col justify-between focus:outline-none"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span
+                  className="grid h-11 w-11 place-items-center rounded-xl shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
+                  style={{
+                    background: `${color}1A`,
+                    color,
+                    boxShadow: `inset 0 0 0 1px ${color}33`,
+                  }}
+                  aria-hidden="true"
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-fg-muted border border-border-token bg-bg/50 transition-colors group-hover:text-fg"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
+                  {meta.tagline}
+                </span>
+              </div>
+
+              <h3 className="mt-5 text-xl font-medium tracking-tight text-fg transition-colors group-hover:text-fg">
+                {t.title}
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-fg-muted">
+                {t.desc}
+              </p>
+
+              {/* Interactive micro-widget tailored to each commitment */}
+              {renderCardMicroVisual(t.icon, color, isActive)}
+            </div>
+
+            <div className="mt-5 border-t border-border-token pt-4">
+              <ul className="space-y-2 text-xs text-fg-muted">
+                {(isActive ? meta.highlights : meta.highlights.slice(0, 2)).map((h, i) => (
+                  <li
+                    key={i}
+                    className="flex items-center gap-2 transition-transform duration-200 group-hover:translate-x-0.5"
+                    style={{ transitionDelay: `${i * 40}ms` }}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color }} />
+                    <span className="group-hover:text-fg transition-colors">{h}</span>
+                  </li>
+                ))}
+              </ul>
+              {meta.highlights.length > 2 && (
+                <div className="mt-3 flex items-center justify-between text-[11px] font-mono">
+                  <span style={{ color }} className="opacity-85 group-hover:opacity-100">
+                    {isActive ? "Show less" : `+${meta.highlights.length - 2} more deliverable`}
+                  </span>
+                  <ArrowUpRight
+                    className={`h-3.5 w-3.5 text-fg-muted transition-transform duration-300 ${
+                      isActive ? "rotate-90 text-[#FA5B0F]" : "group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    }`}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </SpotlightCard>
+      </motion.div>
+    );
+  };
 
   return (
     <section id="why-dodail" aria-labelledby="why-title" className={`relative bg-surface ${sectionPad} pb-28 sm:pb-36`}>
@@ -107,172 +534,78 @@ export function TrustSection() {
           </p>
         </div>
 
-        {/* Bento Box Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {trust.map((t, idx) => {
-            const meta = trustMeta[t.icon] || {
-              Icon: Layers,
-              color: "#FA5B0F",
-              badge: "Core Commitment",
-              tagline: "Engineering Principle",
-              highlights: [],
-            };
-            const { Icon, color } = meta;
-            const featured = t.featured;
+        {/* Mobile & Tablet (< lg): Featured Card + Swipeable Carousel for Remaining Cards */}
+        <div className="lg:hidden space-y-5">
+          {featuredItems.map((t) => renderFeaturedCard(t))}
 
-            if (featured) {
-              return (
-                <SpotlightCard
-                  key={t.title}
-                  spotlightColor="rgba(250, 91, 15, 0.12)"
-                  className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border-token bg-gradient-to-b from-[var(--surface)] via-[var(--surface)] to-[var(--surface)] p-7 sm:p-9 backdrop-blur-xl transition-all duration-300 hover:border-border-token hover:shadow-[0_20px_50px_-15px_rgba(250,91,15,0.15)] sm:col-span-2 lg:col-span-2 lg:row-span-2"
-                >
-                  {/* Subtle top accent gradient */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-8 top-0 h-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }}
-                  />
-
-                  <div>
-                    {/* Top Header Row */}
-                    <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="grid h-12 w-12 place-items-center rounded-xl transition-transform duration-300 group-hover:scale-105"
-                          style={{
-                            background: `${color}1A`,
-                            color,
-                            boxShadow: `inset 0 0 0 1px ${color}33`,
-                          }}
-                          aria-hidden="true"
-                        >
-                          <Icon className="h-6 w-6" />
-                        </span>
-                        <span className="text-xs font-mono uppercase tracking-wider text-[#FA5B0F]">
-                          {meta.tagline}
-                        </span>
-                      </div>
-
-                      <span
-                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono tracking-wide text-[var(--pc)] light:text-[color-mix(in_srgb,var(--pc)_80%,#0F172A)]"
-                        style={{
-                          "--pc": color,
-                          background: `${color}14`,
-                          border: `1px solid ${color}33`,
-                        } as React.CSSProperties}
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#FA5B0F] animate-pulse" />
-                        {meta.badge}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-6 text-2xl sm:text-3xl font-normal tracking-tight text-fg">
-                      {t.title}
-                    </h3>
-                    <p className="mt-3 text-base sm:text-lg leading-relaxed text-fg-muted max-w-2xl">
-                      {t.desc}
-                    </p>
-
-                    {/* Unified Architecture Visual Showcase */}
-                    <div className="my-7 rounded-2xl border border-border-token bg-surface p-5 sm:p-6 backdrop-blur-md relative overflow-hidden group/arch">
-                      <div
-                        className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full opacity-20 blur-3xl transition-opacity group-hover/arch:opacity-35"
-                        style={{ background: "#FA5B0F" }}
-                      />
-                      <div
-                        className="pointer-events-none absolute -left-10 -bottom-10 h-44 w-44 rounded-full opacity-15 blur-3xl"
-                        style={{ background: "#27D3C2" }}
-                      />
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-token pb-3 text-xs">
-                        <div className="flex items-center gap-2 font-mono text-[#FA5B0F]">
-                          <span className="relative flex h-2 w-2">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FA5B0F] opacity-75" />
-                            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FA5B0F]" />
-                          </span>
-                          <span>DODAIL UNIFIED ARCHITECTURE</span>
-                        </div>
-                        <span className="text-[11px] font-mono text-fg-muted">
-                          Shared Data Core · Zero Silos
-                        </span>
-                      </div>
-
-                      {/* 4 Connected Pods */}
-                      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {services.items.slice(0, 4).map((s, i) => (
-                          <div
-                            key={s.id}
-                            className="flex items-center justify-between rounded-xl border border-border-token bg-[var(--surface-translucent)] p-3 text-xs transition-colors hover:border-border-token"
-                          >
-                            <span className="font-medium text-fg">{s.title}</span>
-                            <span className="font-mono text-fg-muted">Pod 0{i + 1}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Highlights Grid */}
-                  <div className="mt-4 border-t border-border-token pt-6">
-                    <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-fg-muted">
-                      {meta.highlights.map((h, i) => (
-                        <li key={i} className="flex items-center gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-[#FA5B0F] shrink-0" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </SpotlightCard>
-              );
-            }
-
-            return (
-              <SpotlightCard
-                key={t.title}
-                spotlightColor="rgba(250, 91, 15, 0.08)"
-                className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border-token bg-surface p-7 sm:p-8 backdrop-blur-md transition-all duration-300 hover:border-border-token hover:bg-surface"
+          {regularItems.length > 0 && (
+            <div>
+              <div
+                ref={carouselRef}
+                onScroll={handleCarouselScroll}
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Why Dodail highlights"
+                className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className="grid h-10 w-10 place-items-center rounded-xl"
-                      style={{
-                        background: `${color}1A`,
-                        color,
-                        boxShadow: `inset 0 0 0 1px ${color}33`,
-                      }}
-                      aria-hidden="true"
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
-                      {meta.tagline}
-                    </span>
-                  </div>
+                {regularItems.map((t, idx) =>
+                  renderStandardCard(t, idx, "w-[86%] sm:w-[calc(50%-0.5rem)] shrink-0 snap-start")
+                )}
+              </div>
 
-                  <h3 className="mt-5 text-xl font-normal tracking-tight text-fg">
-                    {t.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-                    {t.desc}
-                  </p>
+              {/* Carousel Controls */}
+              <div className="mt-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2" role="tablist" aria-label="Slide indicators">
+                  {regularItems.map((t, i) => (
+                    <button
+                      key={t.title}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSlide === i}
+                      aria-label={`Show ${t.title}`}
+                      onClick={() => scrollToSlide(i)}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        activeSlide === i
+                          ? "w-7 bg-[#FA5B0F]"
+                          : "w-2 bg-fg-muted/30 hover:bg-fg-muted/60"
+                      }`}
+                    />
+                  ))}
                 </div>
 
-                <div className="mt-6 border-t border-border-token pt-4">
-                  <ul className="space-y-2 text-xs text-fg-muted">
-                    {meta.highlights.slice(0, 2).map((h, i) => (
-                      <li key={i} className="flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="flex items-center gap-2">
+                  <span className="mr-1 font-mono text-xs tabular-nums text-fg-muted">
+                    {String(activeSlide + 1).padStart(2, "0")} / {String(regularItems.length).padStart(2, "0")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSlide(activeSlide - 1)}
+                    aria-label="Previous card"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border-token bg-[var(--surface-translucent)] text-fg-muted transition hover:bg-[var(--surface-translucent-2)] hover:text-fg"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSlide(activeSlide + 1)}
+                    aria-label="Next card"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border-token bg-[var(--surface-translucent)] text-fg-muted transition hover:bg-[var(--surface-translucent-2)] hover:text-fg"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
-              </SpotlightCard>
-            );
-          })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop (lg+): Bento Box Grid */}
+        <div className="hidden lg:grid lg:grid-cols-3 gap-4">
+          {trust.map((t, idx) =>
+            t.featured
+              ? renderFeaturedCard(t, "lg:col-span-2 lg:row-span-2")
+              : renderStandardCard(t, idx)
+          )}
         </div>
 
         {/* Bottom Banner */}

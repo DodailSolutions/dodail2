@@ -1,5 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Poppins, Sora } from "next/font/google";
 import "./globals.css";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-sora",
+  display: "swap",
+});
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { AIChatLauncher } from "@/components/layout/AIChatLauncher";
@@ -79,7 +94,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     // suppressHydrationWarning: browser extensions (e.g. WOT adds `wotdisconnected`) inject
     // attributes into <html>/<body> before hydration. Applies to these two elements only.
-    <html lang={seo.locale.replace("_", "-") || "en-IN"} className="h-full" suppressHydrationWarning>
+    <html lang={seo.locale.replace("_", "-") || "en-IN"} className={`h-full ${poppins.variable} ${sora.variable}`} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>

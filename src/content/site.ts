@@ -34,7 +34,7 @@ export const site = {
   brand: "Dodail",
   logoText: "DODAIL",
   tagline: "Think Growth. Think DODAIL.",
-  positioning: "Design-Oriented Development. AI-Led Growth.",
+  positioning: "Design-Oriented Development. AI-Led Solutions.",
   /** schema.org foundingDate */
   foundingDate: "2019-12",
   foundedLabel: "Since 2019",

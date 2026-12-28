@@ -152,7 +152,7 @@ export default async function BlogPostRoute({ params }: Props) {
             <ol className="mt-3 space-y-2 text-sm">
               {headings.map((h) => (
                 <li key={h.id}>
-                  <a href={`#${h.id}`} className="text-fg-muted hover:text-[#C2410C]">{h.text}</a>
+                  <a href={`#${h.id}`} className="text-fg-muted hover:text-[#FA5B0F]">{h.text}</a>
                 </li>
               ))}
             </ol>
@@ -187,10 +187,10 @@ export default async function BlogPostRoute({ params }: Props) {
                 <li key={r.id}>
                   <Link href={`/blog/${r.slug}`} className="group flex items-center justify-between gap-4 p-4 sm:p-5 active:bg-surface-2">
                     <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-[#C2410C]">{r.category}</span>
-                      <span className="mt-0.5 block font-semibold text-fg group-hover:text-[#C2410C]">{r.title}</span>
+                      <span className="block text-xs font-semibold text-[#FA5B0F]">{r.category}</span>
+                      <span className="mt-0.5 block font-semibold text-fg group-hover:text-[#FA5B0F]">{r.title}</span>
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-fg-muted group-hover:text-[#C2410C]" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-fg-muted group-hover:text-[#FA5B0F]" aria-hidden="true" />
                   </Link>
                 </li>
               ))}

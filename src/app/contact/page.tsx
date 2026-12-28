@@ -30,7 +30,11 @@ export default async function ContactPage() {
       </section>
 
       <section className="mx-auto max-w-5xl w-full grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
-        <div className="lg:col-span-2 space-y-4 order-2 lg:order-1">
+        <div className="lg:col-span-3 lg:order-2">
+          <ContactForm form={content.form} success={content.success} />
+        </div>
+
+        <div className="lg:col-span-2 space-y-4 lg:order-1">
           <div className="rounded-2xl border border-border-token bg-surface p-6 shadow-sm">
             <h2 className="text-base font-bold text-fg mb-4">{channels.title}</h2>
             <div className="space-y-1 text-sm text-fg-muted">
@@ -94,9 +98,6 @@ export default async function ContactPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-3 order-1 lg:order-2">
-          <ContactForm form={content.form} success={content.success} />
-        </div>
       </section>
     </div>
   );

@@ -1,4 +1,5 @@
 import { LandingJsonLd, LandingPage, landingMetadata } from "@/components/cms/LandingPage";
+import { ServiceDeepDive } from "@/components/services/ServiceDeepDive";
 import { getContent } from "@/lib/cms/content/store";
 
 const KEY = "solutions/ai-automation";
@@ -14,6 +15,7 @@ export default async function AIAutomationPage() {
     <>
       <LandingJsonLd path={PATH} content={content} />
       <LandingPage content={content} />
+      <ServiceDeepDive slug="ai-automation" />
     </>
   );
 }

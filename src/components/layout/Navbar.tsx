@@ -223,11 +223,11 @@ export function Navbar({ nav }: { nav: NavigationContent }) {
             >
               <Image src="/brand/dodail-logo.png" alt={`${brand.name} ${brand.tagline}`.trim()} fill sizes="44px" className="object-contain" priority />
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight flex items-center gap-1.5 font-sans text-[#F5F8FC] light:text-slate-900">
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className="text-[28px] font-bold tracking-normal leading-[0.95] font-sans text-[#F5F8FC] light:text-slate-900">
                 {brand.name}
               </span>
-              <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#A3AAB5] light:text-slate-500">
+              <span className="text-[11.5px] font-semibold tracking-tight leading-tight font-sans text-[#F5F8FC]/85 light:text-slate-700">
                 {brand.tagline}
               </span>
             </div>

@@ -109,10 +109,10 @@ export function BookingForm({ steps, topics, slots, form, success, whatsapp }: P
       selected
         ? dark
           ? "bg-surface border-border-strong text-fg font-semibold shadow-xs"
-          : "bg-orange-50 border-[#FA5B0F] text-[#C2410C] font-semibold ring-1 ring-[#FA5B0F]"
+          : "bg-[#FA5B0F]/10 border-[#FA5B0F] text-[#FA5B0F] font-semibold ring-1 ring-[#FA5B0F]"
         : "bg-surface-2 border-border-token text-fg-muted font-medium hover:text-fg hover:bg-surface-2"
     );
-  const stepLabel = "block text-xs font-bold uppercase tracking-wider text-[#C2410C] mb-3 font-mono";
+  const stepLabel = "block text-xs font-bold uppercase tracking-wider text-[#FA5B0F] mb-3 font-mono";
 
   return (
     <form onSubmit={handleSubmit} noValidate className="rounded-3xl border border-border-token bg-surface p-5 sm:p-6 lg:p-10 shadow-xl">

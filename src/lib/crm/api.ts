@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { Lead, Company, Deal, Activity, LeadDuplicateMatch, UTMAttribution, LeadStatus, PipelineStage } from "./types";
-import { supabaseAdmin } from "@/lib/supabase";
+import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase";
 
 const CRM_STORE_FILE = path.join(process.cwd(), "crm-store.json");
 
@@ -13,194 +13,60 @@ interface CRMStore {
   auditLogs: Array<{ action: string; entity_id: string; user: string; timestamp: string; details?: any }>;
 }
 
-const defaultCompanies: Company[] = [
-  {
-    id: "comp-1",
-    name: "Apex Healthcare Clinics",
-    domain: "apexclinics.in",
-    industry: "Healthcare",
-    city: "Hyderabad",
-    country: "India",
-    created_at: "2026-04-01T00:00:00Z",
-    updated_at: "2026-04-01T00:00:00Z",
-  },
-  {
-    id: "comp-2",
-    name: "Skyline Properties Ltd",
-    domain: "skylineproperties.com",
-    industry: "Real Estate",
-    city: "Bengaluru",
-    country: "India",
-    created_at: "2026-04-02T00:00:00Z",
-    updated_at: "2026-04-02T00:00:00Z",
-  },
-];
-
-const defaultLeads: Lead[] = [
-  {
-    id: "lead-1",
-    name: "Dr. Sandeep Varma",
-    email: "sandeep@apexclinics.in",
-    normalized_email: "sandeep@apexclinics.in",
-    phone: "+91 98490 12345",
-    normalized_phone: "919849012345",
-    company_name: "Apex Healthcare Clinics",
-    company_id: "comp-1",
-    job_title: "Managing Director",
-    status: "qualified",
-    score: 85,
-    owner_email: "raviteja@dodail.com",
-    deal_value: 250000,
-    attribution: {
-      utm_source: "google",
-      utm_medium: "cpc",
-      utm_campaign: "dental_automation_in",
-      landing_page: "/industries/dental",
-      referrer: "https://www.google.com",
-    },
-    consent: {
-      marketing_consent: true,
-      terms_agreed: true,
-      consent_timestamp: "2026-04-05T10:30:00Z",
-    },
-    notes_summary: "Looking to automate patient follow-ups and WhatsApp appointment confirmations.",
-    tags: ["Healthcare", "High Value", "Urgent"],
-    created_at: "2026-04-05T10:30:00Z",
-    updated_at: "2026-04-07T14:20:00Z",
-    last_activity_at: "2026-04-07T14:20:00Z",
-  },
-  {
-    id: "lead-2",
-    name: "Vikram Reddy",
-    email: "vikram@skylineproperties.com",
-    normalized_email: "vikram@skylineproperties.com",
-    phone: "+91 99887 65432",
-    normalized_phone: "919988765432",
-    company_name: "Skyline Properties Ltd",
-    company_id: "comp-2",
-    job_title: "Head of Marketing",
-    status: "proposal_sent",
-    score: 92,
-    owner_email: "raviteja@dodail.com",
-    deal_value: 450000,
-    attribution: {
-      utm_source: "linkedin",
-      utm_medium: "social",
-      utm_campaign: "real_estate_ai",
-      landing_page: "/industries/real-estate",
-    },
-    consent: {
-      marketing_consent: true,
-      terms_agreed: true,
-      consent_timestamp: "2026-04-06T11:00:00Z",
-    },
-    notes_summary: "Requested proposal for AI lead qualification answering incoming portal inquiries.",
-    tags: ["Real Estate", "Enterprise"],
-    created_at: "2026-04-06T11:00:00Z",
-    updated_at: "2026-04-08T16:00:00Z",
-    last_activity_at: "2026-04-08T16:00:00Z",
-  },
-  {
-    id: "lead-3",
-    name: "Ananya Roy",
-    email: "ananya@urbanpulse.co",
-    normalized_email: "ananya@urbanpulse.co",
-    phone: "+91 97112 33445",
-    normalized_phone: "919711233445",
-    company_name: "UrbanPulse E-Com",
-    job_title: "Operations Lead",
-    status: "new",
-    score: 60,
-    owner_email: "team@dodail.com",
-    deal_value: 180000,
-    attribution: {
-      utm_source: "organic",
-      landing_page: "/solutions/workflow-automation",
-    },
-    consent: {
-      marketing_consent: true,
-      terms_agreed: true,
-      consent_timestamp: "2026-04-09T09:15:00Z",
-    },
-    notes_summary: "Inquired about Shopify inventory synchronization and Google Sheets pipeline.",
-    tags: ["E-Commerce"],
-    created_at: "2026-04-09T09:15:00Z",
-    updated_at: "2026-04-09T09:15:00Z",
-    last_activity_at: "2026-04-09T09:15:00Z",
-  },
-];
-
-const defaultDeals: Deal[] = [
-  {
-    id: "deal-1",
-    lead_id: "lead-1",
-    company_id: "comp-1",
-    title: "Apex Clinics - Patient Flow AI",
-    value_amount: 250000,
-    currency: "INR",
-    stage: "Architecture Review",
-    probability: 60,
-    expected_close_date: "2026-04-30",
-    owner_email: "raviteja@dodail.com",
-    created_at: "2026-04-05T12:00:00Z",
-    updated_at: "2026-04-07T14:20:00Z",
-  },
-  {
-    id: "deal-2",
-    lead_id: "lead-2",
-    company_id: "comp-2",
-    title: "Skyline Properties - Real Estate AI Agent",
-    value_amount: 450000,
-    currency: "INR",
-    stage: "Proposal Sent",
-    probability: 75,
-    expected_close_date: "2026-05-15",
-    owner_email: "raviteja@dodail.com",
-    created_at: "2026-04-06T15:00:00Z",
-    updated_at: "2026-04-08T16:00:00Z",
-  },
-];
-
-const defaultActivities: Activity[] = [
-  {
-    id: "act-1",
-    lead_id: "lead-1",
-    type: "form_submission",
-    title: "Contact Form Submitted",
-    description: "Inquiry submitted on /industries/dental",
-    performed_by: "System",
-    completed: true,
-    created_at: "2026-04-05T10:30:00Z",
-  },
-  {
-    id: "act-2",
-    lead_id: "lead-1",
-    type: "call",
-    title: "Discovery Architecture Call",
-    description: "Discussed clinic branch volume and WhatsApp API requirements.",
-    performed_by: "raviteja@dodail.com",
-    completed: true,
-    created_at: "2026-04-07T14:20:00Z",
-  },
-  {
-    id: "act-3",
-    lead_id: "lead-2",
-    type: "meeting",
-    title: "Proposal Presentation Demo",
-    description: "Demonstrated simulated lead response flow via Dodail Simulator.",
-    performed_by: "raviteja@dodail.com",
-    completed: true,
-    created_at: "2026-04-08T16:00:00Z",
-  },
-];
-
+// Real CRM records only: never pre-seed fabricated companies, leads, or deals.
 const defaultStore: CRMStore = {
-  leads: defaultLeads,
-  companies: defaultCompanies,
-  deals: defaultDeals,
-  activities: defaultActivities,
+  leads: [],
+  companies: [],
+  deals: [],
+  activities: [],
   auditLogs: [],
 };
+
+async function readCRMStoreAsync(): Promise<CRMStore> {
+  if (isSupabaseConfigured) {
+    try {
+      const [leadsRes, companiesRes, dealsRes, actRes] = await Promise.all([
+        supabaseAdmin.from("crm_leads").select("*").order("created_at", { ascending: false }),
+        supabaseAdmin.from("crm_companies").select("*").order("created_at", { ascending: false }),
+        supabaseAdmin.from("crm_deals").select("*").order("created_at", { ascending: false }),
+        supabaseAdmin.from("crm_activities").select("*").order("created_at", { ascending: false }),
+      ]);
+      if (!leadsRes.error && !dealsRes.error && !actRes.error) {
+        return {
+          leads: (leadsRes.data ?? []) as Lead[],
+          companies: (companiesRes.data ?? []) as Company[],
+          deals: (dealsRes.data ?? []) as Deal[],
+          activities: (actRes.data ?? []) as Activity[],
+          auditLogs: [],
+        };
+      }
+    } catch {
+      // Fall back to local store if tables are not migrated yet.
+    }
+  }
+  return readCRMStore();
+}
+
+async function persistLead(lead: Lead) {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabaseAdmin.from("crm_leads").upsert(lead, { onConflict: "id" });
+  } catch { /* fallback handled by local store */ }
+}
+
+async function persistDeal(deal: Deal) {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabaseAdmin.from("crm_deals").upsert(deal, { onConflict: "id" });
+  } catch { /* fallback handled by local store */ }
+}
+
+async function persistActivity(activity: Activity) {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabaseAdmin.from("crm_activities").upsert(activity, { onConflict: "id" });
+  } catch { /* fallback handled by local store */ }
+}
 
 function readCRMStore(): CRMStore {
   try {
@@ -232,7 +98,7 @@ export function normalizePhone(phone?: string): string {
 // ================= LEADS API =================
 
 export async function getAllLeads(filter?: { status?: string; search?: string }): Promise<Lead[]> {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   let list = store.leads.filter((l) => !l.merged_into_id);
 
   if (filter?.status && filter.status !== "all") {
@@ -252,7 +118,7 @@ export async function getAllLeads(filter?: { status?: string; search?: string })
 }
 
 export async function getLeadById(id: string): Promise<{ lead: Lead; activities: Activity[]; deals: Deal[] } | null> {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   const lead = store.leads.find((l) => l.id === id);
   if (!lead) return null;
 
@@ -272,7 +138,7 @@ export async function createLeadFromSubmission(params: {
   consent?: { marketing_consent: boolean; terms_agreed: boolean };
   userEmail?: string;
 }): Promise<{ lead: Lead; isDuplicate: boolean; duplicateId?: string }> {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   const now = new Date().toISOString();
   const normEmail = normalizeEmail(params.email);
   const normPhone = normalizePhone(params.phone);
@@ -299,6 +165,7 @@ export async function createLeadFromSubmission(params: {
     store.activities.unshift(act);
     existing.last_activity_at = now;
     writeCRMStore(store);
+    await Promise.all([persistLead(existing), persistActivity(act)]);
 
     return { lead: existing, isDuplicate: true, duplicateId: existing.id };
   }
@@ -350,6 +217,7 @@ export async function createLeadFromSubmission(params: {
   });
 
   writeCRMStore(store);
+  await Promise.all([persistLead(newLead), persistActivity(act)]);
   return { lead: newLead, isDuplicate: false };
 }
 
@@ -432,12 +300,12 @@ export async function mergeLeads(sourceId: string, targetId: string, userEmail: 
 // ================= DEALS & PIPELINE API =================
 
 export async function getAllDeals(): Promise<Deal[]> {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   return store.deals;
 }
 
 export async function updateDealStage(dealId: string, newStage: PipelineStage, userEmail: string = "admin@dodail.com"): Promise<Deal | null> {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   const deal = store.deals.find((d) => d.id === dealId);
   if (!deal) return null;
 
@@ -458,11 +326,12 @@ export async function updateDealStage(dealId: string, newStage: PipelineStage, u
   }
 
   writeCRMStore(store);
+  await persistDeal(deal);
   return deal;
 }
 
 export async function saveDeal(deal: Partial<Deal>, userEmail: string = "admin@dodail.com"): Promise<Deal> {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   const now = new Date().toISOString();
   const existingIdx = store.deals.findIndex((d) => d.id === deal.id);
 
@@ -488,13 +357,14 @@ export async function saveDeal(deal: Partial<Deal>, userEmail: string = "admin@d
   }
 
   writeCRMStore(store);
+  await persistDeal(item);
   return item;
 }
 
 // ================= ACTIVITIES API =================
 
 export async function addLeadActivity(activity: Partial<Activity>): Promise<Activity> {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   const act: Activity = {
     id: activity.id || `act-${Date.now()}`,
     lead_id: activity.lead_id || "",
@@ -515,13 +385,14 @@ export async function addLeadActivity(activity: Partial<Activity>): Promise<Acti
   }
 
   writeCRMStore(store);
+  await persistActivity(act);
   return act;
 }
 
 // ================= CRM METRICS SUMMARY =================
 
 export async function getCRMSummary() {
-  const store = readCRMStore();
+  const store = await readCRMStoreAsync();
   const activeLeads = store.leads.filter((l) => !l.merged_into_id);
   
   const totalLeads = activeLeads.length;

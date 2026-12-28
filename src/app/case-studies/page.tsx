@@ -5,6 +5,7 @@ import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/sections/Section";
 import { ProjectCard } from "@/components/sections/SelectedWork";
 import { allCaseStudies, getProject } from "@/content/queries";
+import { getPayloadProjects } from "@/lib/cms/payload";
 import { requireRoute } from "@/content/routes";
 import type { Project } from "@/content/types";
 import { getContent } from "@/lib/cms/content/store";
@@ -18,8 +19,8 @@ export function generateMetadata() {
 
 /** Case studies hub. Returns 404 until at least one study is written (no empty indexable page). */
 export default async function CaseStudiesPage() {
-  const studies = allCaseStudies();
-  if (studies.length === 0) notFound();
+  const [studies, payloadStudies] = [allCaseStudies(), await getPayloadProjects({ caseStudiesOnly: true })];
+  if (studies.length === 0 && payloadStudies.length === 0) notFound();
   const route = requireRoute("/case-studies/");
   const seo = await getContent("site/seo");
   const items = studies

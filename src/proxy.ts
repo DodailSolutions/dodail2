@@ -19,6 +19,7 @@ const PUBLIC_API = [
   "/api/booking/availability",
   "/api/booking/checkout",
   "/api/booking/webhook",
+  "/api/integrations/webhooks/",
   "/api/cron/",
 ];
 

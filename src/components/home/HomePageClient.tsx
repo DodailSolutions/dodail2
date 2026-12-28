@@ -68,11 +68,11 @@ export function HomePageClient({ content, company }: { content: HomeContent; com
           <IntroSection webgl={webgl} />
           <ProblemSection active={problem} onActive={setProblem} />
           <ServicesSection active={service} onActive={setService} webgl={webgl} />
+          <TestimonialsSection />
           <PipelineSection active={stage} onActive={setStage} webgl={webgl} />
           <IndustriesSection active={industry} onActive={setIndustry} webgl={webgl} />
           <ProcessSection active={step} onActive={setStep} />
           <TrustSection />
-          <TestimonialsSection />
           <InsightsSection />
           <FaqSection />
           <CtaSection webgl={webgl} />

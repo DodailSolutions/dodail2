@@ -25,7 +25,7 @@ export const homeDefaults = {
   intro: {
     badge: "About Dodail · Brand Philosophy",
     title: "Design-oriented development.",
-    highlight: "AI-led growth.",
+    highlight: "AI-Led Solutions",
     lead:
       "At Dodail, we blend creative design, robust development and smart automation to build digital systems that are fast, beautiful and engineered for sustainable business growth.",
     paragraphs: [

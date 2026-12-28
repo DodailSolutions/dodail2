@@ -5,6 +5,7 @@
 import { routesInSitemap, type SitemapGroup } from "@/content/routes";
 import { SITE_URL } from "@/content/site";
 import { getAllPosts } from "@/lib/blog/posts";
+import { getPublishedPages } from "@/lib/cms/api";
 import { listLivePosts } from "@/lib/cms/blog";
 import { getAllContent } from "@/lib/cms/content/store";
 import { LANDING_PATHS } from "@/lib/cms/content/registry";
@@ -27,6 +28,16 @@ export async function urlsFor(group: SitemapGroup): Promise<SitemapUrl[]> {
   const today = new Date().toISOString();
   const urls = new Map<string, SitemapUrl>();
   for (const r of routesInSitemap(group)) urls.set(r.path, { path: r.path, lastmod: today });
+
+  if (group === "pages") {
+    for (const page of await getPublishedPages().catch(() => [])) {
+      if (!page.slug || page.slug === "home" || page.seo_metadata?.no_index) continue;
+      const path = `/${page.slug.replace(/^\/+|\/+$/g, "")}/`;
+      if (!urls.has(path)) {
+        urls.set(path, { path, lastmod: page.updated_at || page.publish_date || page.created_at });
+      }
+    }
+  }
 
   if (group === "blog") {
     for (const p of getAllPosts()) {

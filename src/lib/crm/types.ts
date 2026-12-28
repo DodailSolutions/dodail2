@@ -60,10 +60,13 @@ export interface Deal {
   company_id?: string;
   title: string;
   value_amount: number;
-  currency: "INR" | "USD" | "EUR";
+  currency: "INR" | "USD" | "AED" | "EUR";
+  country?: string;
+  service?: string;
   stage: PipelineStage;
   probability: number; // 0 - 100
   expected_close_date?: string;
+  lost_reason?: string;
   owner_email: string;
   created_at: string;
   updated_at: string;
@@ -88,13 +91,25 @@ export interface Lead {
   normalized_email: string; // trimmed lowercase for duplicate detection
   phone?: string;
   normalized_phone?: string; // digits only
+  whatsapp_number?: string;
   company_name?: string;
   company_id?: string;
   job_title?: string;
+  country?: string;
+  city?: string;
+  industry?: string;
+  service_interest?: string;
+  budget?: string;
+  timeline?: string;
   status: LeadStatus;
+  priority?: "low" | "medium" | "high";
   score: number; // 0 - 100 qualification rating
   owner_email: string;
   deal_value?: number;
+  external_source?: string;
+  external_id?: string;
+  idempotency_key?: string;
+  follow_up_date?: string;
   attribution: UTMAttribution;
   consent: ConsentRecord;
   notes_summary?: string;
